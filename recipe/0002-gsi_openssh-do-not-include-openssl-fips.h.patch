@@ -1,0 +1,236 @@
+From f25602d5612857fad14b27f57e8dad374d21b90a Mon Sep 17 00:00:00 2001
+From: Chris Burr <christopher.burr@cern.ch>
+Date: Mon, 21 Dec 2026 00:10:20 +0100
+Subject: [PATCH 2/3] gsi_openssh: do not include openssl/fips.h
+
+<openssl/fips.h> only exists in the OpenSSL packages of Fedora/RHEL; it
+is not part of upstream OpenSSL, so the build fails elsewhere. Every
+file that includes it also includes fips_mode_replacement.h, which
+provides FIPS_mode() for OpenSSL 3, so the include is not needed.
+---
+ gsi_openssh/source/compat.c            | 1 -
+ gsi_openssh/source/dh.c                | 1 -
+ gsi_openssh/source/kex-names.c         | 1 -
+ gsi_openssh/source/kex.c               | 1 -
+ gsi_openssh/source/kexgen.c            | 1 -
+ gsi_openssh/source/kexgexc.c           | 1 -
+ gsi_openssh/source/kexmlkem768x25519.c | 1 -
+ gsi_openssh/source/readconf.c          | 1 -
+ gsi_openssh/source/servconf.c          | 1 -
+ gsi_openssh/source/ssh-ed25519.c       | 1 -
+ gsi_openssh/source/ssh-keygen.c        | 1 -
+ gsi_openssh/source/ssh-keyscan.c       | 1 -
+ gsi_openssh/source/ssh-rsa.c           | 1 -
+ gsi_openssh/source/ssh.c               | 1 -
+ gsi_openssh/source/sshconnect2.c       | 1 -
+ gsi_openssh/source/sshd.c              | 1 -
+ gsi_openssh/source/sshkey.c            | 1 -
+ 17 files changed, 17 deletions(-)
+
+diff --git a/gsi_openssh/source/compat.c b/gsi_openssh/source/compat.c
+index 49a6b7d..3aaa109 100644
+--- a/gsi_openssh/source/compat.c
++++ b/gsi_openssh/source/compat.c
+@@ -37,7 +37,6 @@
+ #include "compat.h"
+ #include "log.h"
+ #include "match.h"
+-#include <openssl/fips.h>
+ #include "fips_mode_replacement.h"
+ 
+ /* determine bug flags from SSH protocol banner */
+diff --git a/gsi_openssh/source/dh.c b/gsi_openssh/source/dh.c
+index 4c608fc..6b43a01 100644
+--- a/gsi_openssh/source/dh.c
++++ b/gsi_openssh/source/dh.c
+@@ -37,7 +37,6 @@
+ 
+ #include <openssl/bn.h>
+ #include <openssl/dh.h>
+-#include <openssl/fips.h>
+ #include "fips_mode_replacement.h"
+ #include <openssl/evp.h>
+ #if OPENSSL_VERSION_NUMBER >= 0x30000000L
+diff --git a/gsi_openssh/source/kex-names.c b/gsi_openssh/source/kex-names.c
+index 0058515..7a6aa9f 100644
+--- a/gsi_openssh/source/kex-names.c
++++ b/gsi_openssh/source/kex-names.c
+@@ -32,7 +32,6 @@
+ 
+ #ifdef WITH_OPENSSL
+ #include <openssl/crypto.h>
+-#include <openssl/fips.h>
+ #include "fips_mode_replacement.h"
+ #include <openssl/evp.h>
+ #include <openssl/err.h>
+diff --git a/gsi_openssh/source/kex.c b/gsi_openssh/source/kex.c
+index 8399ce3..1e6eb16 100644
+--- a/gsi_openssh/source/kex.c
++++ b/gsi_openssh/source/kex.c
+@@ -37,7 +37,6 @@
+ #ifdef WITH_OPENSSL
+ #include <openssl/crypto.h>
+ #include <openssl/dh.h>
+-#include <openssl/fips.h>
+ #include "fips_mode_replacement.h"
+ # ifdef HAVE_EVP_KDF_CTX_NEW
+ # include <openssl/kdf.h>
+diff --git a/gsi_openssh/source/kexgen.c b/gsi_openssh/source/kexgen.c
+index 6a6ae9a..6fcf4f4 100644
+--- a/gsi_openssh/source/kexgen.c
++++ b/gsi_openssh/source/kexgen.c
+@@ -31,7 +31,6 @@
+ #include <stdio.h>
+ #include <string.h>
+ #include <signal.h>
+-#include <openssl/fips.h>
+ #include "fips_mode_replacement.h"
+ 
+ #include "sshkey.h"
+diff --git a/gsi_openssh/source/kexgexc.c b/gsi_openssh/source/kexgexc.c
+index ce4822c..93549c5 100644
+--- a/gsi_openssh/source/kexgexc.c
++++ b/gsi_openssh/source/kexgexc.c
+@@ -29,7 +29,6 @@
+ #ifdef WITH_OPENSSL
+ #include "openbsd-compat/openssl-compat.h"
+ 
+-#include <openssl/fips.h>
+ #include "fips_mode_replacement.h"
+ #include <sys/types.h>
+ 
+diff --git a/gsi_openssh/source/kexmlkem768x25519.c b/gsi_openssh/source/kexmlkem768x25519.c
+index 03e25a7..7e7e4af 100644
+--- a/gsi_openssh/source/kexmlkem768x25519.c
++++ b/gsi_openssh/source/kexmlkem768x25519.c
+@@ -48,7 +48,6 @@
+ #include <openssl/ec.h>
+ #include <openssl/err.h>
+ #include <openssl/evp.h>
+-#include <openssl/fips.h>
+ #include "fips_mode_replacement.h"
+ #include <stdio.h>
+ 
+diff --git a/gsi_openssh/source/readconf.c b/gsi_openssh/source/readconf.c
+index 3642ae3..a76220a 100644
+--- a/gsi_openssh/source/readconf.c
++++ b/gsi_openssh/source/readconf.c
+@@ -38,7 +38,6 @@
+ #include <string.h>
+ #include <stdarg.h>
+ #include <unistd.h>
+-#include <openssl/fips.h>
+ #include "fips_mode_replacement.h"
+ #ifdef USE_SYSTEM_GLOB
+ # include <glob.h>
+diff --git a/gsi_openssh/source/servconf.c b/gsi_openssh/source/servconf.c
+index b82fe03..39e3dbc 100644
+--- a/gsi_openssh/source/servconf.c
++++ b/gsi_openssh/source/servconf.c
+@@ -38,7 +38,6 @@
+ #include <limits.h>
+ #include <stdarg.h>
+ #include <errno.h>
+-#include <openssl/fips.h>
+ #include "fips_mode_replacement.h"
+ #ifdef HAVE_UTIL_H
+ #include <util.h>
+diff --git a/gsi_openssh/source/ssh-ed25519.c b/gsi_openssh/source/ssh-ed25519.c
+index 9eaa06d..62bd609 100644
+--- a/gsi_openssh/source/ssh-ed25519.c
++++ b/gsi_openssh/source/ssh-ed25519.c
+@@ -24,7 +24,6 @@
+ 
+ #include <string.h>
+ #include <stdarg.h>
+-#include <openssl/fips.h>
+ #include "fips_mode_replacement.h"
+ 
+ #include "log.h"
+diff --git a/gsi_openssh/source/ssh-keygen.c b/gsi_openssh/source/ssh-keygen.c
+index 464f58b..7f80aa0 100644
+--- a/gsi_openssh/source/ssh-keygen.c
++++ b/gsi_openssh/source/ssh-keygen.c
+@@ -22,7 +22,6 @@
+ #include "openbsd-compat/openssl-compat.h"
+ #include <openssl/bn.h>
+ #include <openssl/evp.h>
+-#include <openssl/fips.h>
+ #include "fips_mode_replacement.h"
+ #include <openssl/pem.h>
+ #endif
+diff --git a/gsi_openssh/source/ssh-keyscan.c b/gsi_openssh/source/ssh-keyscan.c
+index 2558288..74363a0 100644
+--- a/gsi_openssh/source/ssh-keyscan.c
++++ b/gsi_openssh/source/ssh-keyscan.c
+@@ -21,7 +21,6 @@
+ #ifdef WITH_OPENSSL
+ #include <openssl/bn.h>
+ #endif
+-#include <openssl/fips.h>
+ #include "fips_mode_replacement.h"
+ 
+ #include <errno.h>
+diff --git a/gsi_openssh/source/ssh-rsa.c b/gsi_openssh/source/ssh-rsa.c
+index bb5fa15..3cb82e4 100644
+--- a/gsi_openssh/source/ssh-rsa.c
++++ b/gsi_openssh/source/ssh-rsa.c
+@@ -25,7 +25,6 @@
+ #include <openssl/bn.h>
+ #include <openssl/evp.h>
+ #include <openssl/err.h>
+-#include <openssl/fips.h>
+ #include "fips_mode_replacement.h"
+ 
+ #include <stdarg.h>
+diff --git a/gsi_openssh/source/ssh.c b/gsi_openssh/source/ssh.c
+index 465d260..bfce926 100644
+--- a/gsi_openssh/source/ssh.c
++++ b/gsi_openssh/source/ssh.c
+@@ -71,7 +71,6 @@
+ #include <openssl/evp.h>
+ #include <openssl/err.h>
+ #endif
+-#include <openssl/fips.h>
+ #include "fips_mode_replacement.h"
+ #include "openbsd-compat/openssl-compat.h"
+ 
+diff --git a/gsi_openssh/source/sshconnect2.c b/gsi_openssh/source/sshconnect2.c
+index 0dbcaa2..be051b9 100644
+--- a/gsi_openssh/source/sshconnect2.c
++++ b/gsi_openssh/source/sshconnect2.c
+@@ -45,7 +45,6 @@
+ #include <vis.h>
+ #endif
+ 
+-#include <openssl/fips.h>
+ #include "fips_mode_replacement.h"
+ 
+ #include "openbsd-compat/sys-queue.h"
+diff --git a/gsi_openssh/source/sshd.c b/gsi_openssh/source/sshd.c
+index f91a756..3d44659 100644
+--- a/gsi_openssh/source/sshd.c
++++ b/gsi_openssh/source/sshd.c
+@@ -55,7 +55,6 @@
+ #ifdef WITH_OPENSSL
+ #include <openssl/evp.h>
+ #include <openssl/rand.h>
+-#include <openssl/fips.h>
+ #include "fips_mode_replacement.h"
+ #include "openbsd-compat/openssl-compat.h"
+ #endif
+diff --git a/gsi_openssh/source/sshkey.c b/gsi_openssh/source/sshkey.c
+index fe32ec8..dd60b50 100644
+--- a/gsi_openssh/source/sshkey.c
++++ b/gsi_openssh/source/sshkey.c
+@@ -36,7 +36,6 @@
+ #include <openssl/evp.h>
+ #include <openssl/err.h>
+ #include <openssl/pem.h>
+-#include <openssl/fips.h>
+ #include "fips_mode_replacement.h"
+ #endif
+ 
+-- 
+2.55.0
+

@@ -1,7 +1,7 @@
 schema_version: 1
 
 context:
-  version: "6.2.1705709074"
+  version: "6.2.1794334659"
 
 package:
   name: gct
@@ -9,18 +9,20 @@ package:
 
 source:
   url: https://repo.gridcf.org/gct6/sources/gct-${{ version }}.tar.gz
-  sha256: c64b2c5a53821a3631a689bc97b7982f3c0800bd60a314da9064d3f59f76c35f
+  sha256: 87590d839bc7050c9290d2920d57e6ab2ee551962be0161775375c8b1f74627d
   patches:
-    - 0003-Ignore-unhandled-PEM-sequences.patch
-    - 0001-Remove-openssl-fips.h.patch
-    - 0002-Fix-use-of-connect_local_xsocket_path-on-macOS.patch
-    - 0001-Disable-ssh-keycat.patch
-    - 0001-Add-missing-includes.patch
-    # Backport of the OpenSSH 9.8 version check so OpenSSL >=3.3 is accepted
-    - 0004-gsi_openssh-accept-any-OpenSSL-3.x-release.patch
+    # Ignore PEM blocks with unknown labels when reading a proxy instead of
+    # failing on them. Upstream PR: gridcf/gct#220
+    - 0001-Ignore-unhandled-PEM-sequences.patch
+    # <openssl/fips.h> only exists in Fedora/RHEL's OpenSSL; FIPS_mode()
+    # comes from fips_mode_replacement.h. Not yet sent upstream.
+    - 0002-gsi_openssh-do-not-include-openssl-fips.h.patch
+    # ssh-keycat needs PAM, which is disabled in build.sh. conda-forge
+    # specific.
+    - 0003-gsi_openssh-do-not-build-ssh-keycat.patch
 
 build:
-  number: 1
+  number: 0
   skip: win
   dynamic_linking:
     # rattler-build 0.81.0 wrongly reports links to the package's own SONAME
