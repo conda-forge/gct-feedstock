@@ -1,0 +1,130 @@
+schema_version: 1
+
+context:
+  version: "6.2.1705709074"
+
+package:
+  name: gct
+  version: ${{ version }}
+
+source:
+  url: https://repo.gridcf.org/gct6/sources/gct-${{ version }}.tar.gz
+  sha256: c64b2c5a53821a3631a689bc97b7982f3c0800bd60a314da9064d3f59f76c35f
+  patches:
+    - 0003-Ignore-unhandled-PEM-sequences.patch
+    - 0001-Remove-openssl-fips.h.patch
+    - 0002-Fix-use-of-connect_local_xsocket_path-on-macOS.patch
+    - 0001-Disable-ssh-keycat.patch
+    - 0001-Add-missing-includes.patch
+    # Backport of the OpenSSH 9.8 version check so OpenSSL >=3.3 is accepted
+    - 0004-gsi_openssh-accept-any-OpenSSL-3.x-release.patch
+
+build:
+  number: 1
+  skip: win
+  dynamic_linking:
+    # rattler-build 0.81.0 wrongly reports links to the package's own SONAME
+    # symlinks (e.g. lib/libglobus_common.so.0) as overlinking on linux, so
+    # keep the default there (only warns) until prefix-dev/rattler-build#2975
+    # is released.
+    overlinking_behavior: ${{ "error" if osx else "ignore" }}
+
+requirements:
+  build:
+    - gnuconfig
+    - ${{ compiler('c') }}
+    - ${{ stdlib('c') }}
+    - ${{ compiler('cxx') }}
+    - automake
+    - libtool
+    - make
+    - pkgconf
+    - sed
+  host:
+    - openssl
+    - zlib
+    - libltdl
+    - libedit
+    # crypt() for password authentication in gsisshd
+    - if: linux
+      then: libxcrypt
+  run:
+    - perl
+  run_exports:
+    - ${{ pin_subpackage('gct', upper_bound='x.x.x') }}
+
+tests:
+  - package_contents:
+      lib:
+        - globus_common
+        - globus_ftp_client
+        - globus_gsi_credential
+        - globus_gss_assist
+        - globus_gssapi_gsi
+        - globus_xio
+      include:
+        - globus/globus_common.h
+        - globus/globus_xio.h
+        - globus/gssapi.h
+      bin:
+        - globus-url-copy
+        - grid-proxy-init
+        - gsissh
+      files:
+        - sbin/gsisshd
+  - script:
+      # The scripts must call the openssl from the environment, not one from
+      # the build environment.
+      - grep -Fx "openssl=\"${PREFIX}/bin/openssl\"" "${PREFIX}/bin/grid-cert-request"
+  - script:
+      - globus-version | grep -Fx "${{ version }}"
+      - globus-domainname
+      - globus-gass-cache -dirs
+      - globus-job-status -help
+      - globus-gass-cache-util -help
+      - globus-gass-server -help
+      - globus-gass-server-shutdown -version
+      - globus-hostname
+      - globus-job-cancel -help
+      - globus-job-clean -help
+      - globus-job-get-output -help
+      - globus-job-get-output-helper -help
+      - globus-job-run -help
+      - globus-job-submit -help
+      - globus-makefile-header -help
+      - globus-sh-exec -version
+      - globus-version
+      - globus-xioperf -help
+      - globusrun -help
+      - grid-ca-create -help
+      - grid-ca-package -help
+      - grid-ca-sign -help
+      - grid-cert-diagnostics
+      - grid-cert-request -help
+      - grid-change-pass-phrase -help
+      - grid-proxy-destroy -help
+      - grid-proxy-info -help
+      - grid-proxy-init -help
+      - echo "gsiscp test" > example_file
+      - gsiscp example_file example_file_copy
+      - cmp example_file example_file_copy
+      - gsissh-keygen -q -t ed25519 -N "" -f examplekey
+      - test -s examplekey && test -s examplekey.pub
+
+about:
+  license: Apache-2.0
+  license_file: GLOBUS_LICENSE
+  summary: Grid Community Toolkit
+  description: |
+    The GCT is a nascent effort to provide community-based support for critical
+    software packages for grid computing.
+
+    The GCT is based on a fork of the Globus Toolkit but is not the Globus
+    Toolkit. If you are interested in the Globus Toolkit, you can find it at
+    http://toolkit.globus.org.
+  homepage: https://gridcf.org
+  repository: https://github.com/gridcf/gct/
+
+extra:
+  recipe-maintainers:
+    - chrisburr

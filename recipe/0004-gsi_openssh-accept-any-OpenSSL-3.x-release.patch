@@ -1,0 +1,36 @@
+From 4a5c4aa5b2773865a046fc126cac917c584df542 Mon Sep 17 00:00:00 2001
+From: Chris Burr <christopher.burr@cern.ch>
+Date: Sun, 20 Dec 2026 11:30:03 +0100
+Subject: [PATCH] gsi_openssh: accept any OpenSSL 3.x release
+
+The configure check only knows OpenSSL 3.0 to 3.2 and rejects newer 3.x
+releases such as 3.5 with "Unknown/unsupported OpenSSL version". OpenSSL
+keeps ABI compatibility across 3.x; upstream OpenSSH 9.8 replaced the
+list of 3.x versions with the same 30* match.
+---
+ gsi_openssh/source/configure.ac | 6 +-----
+ 1 file changed, 1 insertion(+), 5 deletions(-)
+
+diff --git a/gsi_openssh/source/configure.ac b/gsi_openssh/source/configure.ac
+index 0735d17..414cf3e 100644
+--- a/gsi_openssh/source/configure.ac
++++ b/gsi_openssh/source/configure.ac
+@@ -2903,14 +2903,10 @@ if test "x$openssl" = "xyes" ; then
+ 				;;
+ 			101*)   ;; # 1.1.x
+ 			200*)   ;; # LibreSSL
+-			300*)
++			30*)
+ 				# OpenSSL 3; we use the 1.1x API
+ 				CPPFLAGS="$CPPFLAGS -DOPENSSL_API_COMPAT=0x10100000L"
+ 				;;
+-			301*|302*)
+-				# OpenSSL development branch; request 1.1x API
+-				CPPFLAGS="$CPPFLAGS -DOPENSSL_API_COMPAT=0x10100000L"
+-				;;
+ 		        *)
+ 				AC_MSG_ERROR([Unknown/unsupported OpenSSL version ("$ssl_library_ver")])
+ 		                ;;
+-- 
+2.55.0
+
