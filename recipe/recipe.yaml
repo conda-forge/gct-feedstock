@@ -20,6 +20,10 @@ source:
     # ssh-keycat needs PAM, which is disabled in build.sh. conda-forge
     # specific.
     - 0003-gsi_openssh-do-not-build-ssh-keycat.patch
+    # The HPN-SSH MPTCP and Poly1305 EVP_MAC probes have no cross-compiling
+    # branch, so configure aborts when cross-compiling linux-ppc64le. Not yet
+    # sent upstream (also present in rapier1/hpn-ssh).
+    - 0004-gsi_openssh-do-not-run-HPN-probes-when-cross-compiling.patch
 
 build:
   number: 0

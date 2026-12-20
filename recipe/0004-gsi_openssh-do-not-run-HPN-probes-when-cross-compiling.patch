@@ -1,0 +1,42 @@
+From f08c4d40650d6401adef01f2215383c66ab6d51e Mon Sep 17 00:00:00 2001
+From: Chris Burr <christopher.burr@cern.ch>
+Date: Mon, 21 Dec 2026 00:53:08 +0100
+Subject: [PATCH] gsi_openssh: do not run the MPTCP and Poly1305 probes when
+ cross compiling
+
+The HPN-SSH checks for MPTCP and for OpenSSL's Poly1305 EVP_MAC use
+AC_RUN_IFELSE without a cross-compilation action, so configure aborts with
+"cannot run test program while cross compiling". Assume no in that case:
+HAVE_MPTCP is not used yet, and without OPENSSL_HAVE_POLY_EVP the bundled
+Poly1305 implementation is used.
+---
+ gsi_openssh/source/configure.ac | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/gsi_openssh/source/configure.ac b/gsi_openssh/source/configure.ac
+index 8643669..1d306f4 100644
+--- a/gsi_openssh/source/configure.ac
++++ b/gsi_openssh/source/configure.ac
+@@ -2797,6 +2797,9 @@ fi
+ 		],
+ 		[
+ 			AC_MSG_RESULT([no])
++		],
++		[
++			AC_MSG_RESULT([cross-compiling, assuming no])
+ 		]
+ 	)
+ 
+@@ -3359,6 +3362,9 @@ if test "x$openssl" = "xyes" ; then
+ 		],
+ 		[
+ 			AC_MSG_RESULT([no])
++		],
++		[
++			AC_MSG_RESULT([cross-compiling, assuming no])
+ 		]
+ 	)
+ 
+-- 
+2.55.0
+
