@@ -19,6 +19,13 @@ grep -rlE '/usr/bin/perl' . | xargs -I _ sed -i.bak '1s@/usr/bin/perl@/usr/bin/e
 # sure that is the host one (the build environment can contain another).
 export OPENSSL="${PREFIX}/bin/openssl"
 
+# GCC on ppc64le accepts -fzero-call-used-regs=used for OpenSSH's configure
+# test program but then rejects it ("sorry, unimplemented") for optimised
+# functions such as compression_alg_list in cipher.c.
+if [[ "${target_platform}" == "linux-ppc64le" ]]; then
+  export ossh_cv_cflag__fzero_call_used_regs_used=no
+fi
+
 configure_args=""
 if [[ "${build_platform}" != "${target_platform}" ]]; then
   echo Appplying cross-compilation hacks
